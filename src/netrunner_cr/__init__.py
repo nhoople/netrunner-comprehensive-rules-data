@@ -17,7 +17,7 @@ FIXTURES_DIR = TESTS_DIR / "fixtures"
 PUBLISHED_BASE = "https://rules.nullsignal.games/"
 
 SYMBOL_FROM_BRACKET = {
-    "[c]": "credit",
+    "[c]": "kredit",
     "[click]": "click",
     "[recurring]": "recurring",
     "[link]": "link",
