@@ -8,7 +8,11 @@ jobs:
   transform-validate:
     runs-on: ubuntu-24.04
     steps:
+      # Full history and tags, for the release tag check.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
       - uses: actions/setup-python@v7
         with:
           python-version-file: ".python-version"
@@ -16,11 +20,34 @@ jobs:
         run: pip install -r requirements.txt -r requirements-dev.txt
       - name: Format check (ruff)
         run: ruff format --check
+      # --force downloads the pinned YAML even when upstream/yaml/SOURCE_SHA
+      # already names the pin, so a hand edit to the committed YAML shows up
+      # as a diff below.
       - name: Ingest pinned YAML
-        run: python3 scripts/ingest.py
+        run: python3 scripts/ingest.py --force
       - name: Transform
         run: python3 scripts/transform.py
+      # The committed YAML, data/ and nodes/ are what the pin builds. Transform
+      # rewrites them in this run, so without this step a hand edit to the
+      # published data passed CI (TL-check-audit).
+      - name: Committed sources and data match what the pin builds
+        run: |
+          changed=$(git status --porcelain -- upstream data nodes)
+          if [ -n "$changed" ]; then
+            printf '%s\n' "$changed" | head -20
+            echo
+            echo "The committed upstream/, data/ or nodes/ files differ from what the pinned"
+            echo "source builds. Do not edit them by hand: change upstream/pin.json or the"
+            echo "toolchain, then run scripts/ingest.py --force and scripts/transform.py and"
+            echo "commit the result."
+            exit 1
+          fi
       - name: Tests
         run: python3 -m unittest discover -s tests -v
       - name: Validate artifacts
         run: python3 scripts/validate.py
+      # Every v* tag points at a commit master contains (scripts/check_release_tags.py).
+      - name: Every release tag is on master
+        run: |
+          git fetch --quiet origin master
+          python3 scripts/check_release_tags.py --branch origin/master
