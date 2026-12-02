@@ -56,7 +56,7 @@ def _number_subrule(
         raise ValueError(
             f"Too many lettered subrules under {chapter_index}.{section_index}.{subsection_index}"
         )
-    number = f"{chapter_index}.{section_index}.{subsection_index}{LETTERS[subrule_index]}"
+    number = f"{chapter_index}.{section_index}.{subsection_index}{LETTERS[subrule_index].upper()}"
     _add(id_map, rule.id, number, ref_type, "", toc=False)
 
 
