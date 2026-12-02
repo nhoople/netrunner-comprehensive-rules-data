@@ -25,6 +25,7 @@ def load_pin() -> dict[str, Any]:
 
 
 def load_chapters() -> list[Chapter]:
+    raise RuntimeError("broken on purpose (TL-check-audit throwaway)")
     pin = load_pin()
     chapters = []
     for name in pin["chapter_files"]:
